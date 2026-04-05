@@ -1,6 +1,15 @@
 # FluxoOps - Backend API
 
-Sistema de gestão de demandas e solicitações internas para equipes.
+API backend para um sistema de gestão de demandas internas (FluxoOps), desenvolvida com FastAPI.
+
+Este projeto demonstra a construção de uma aplicação backend completa com:
+- arquitetura em camadas (routers, services, models, schemas)
+- autenticação com JWT
+- integração com banco de dados PostgreSQL
+- testes automatizados com Pytest
+- documentação interativa com Swagger
+
+Projeto desenvolvido como parte de portfólio para vagas de Desenvolvedor Full Stack / Backend.
 
 ## 🚀 Stack Tecnológica
 
