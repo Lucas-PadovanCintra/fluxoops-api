@@ -30,6 +30,7 @@ class DemandaResponse(BaseModel):
     criador_id: UUID
     criado_em: datetime
     atualizado_em: datetime
+    total_comentarios: int = 0
 
     class Config:
         from_attributes = True

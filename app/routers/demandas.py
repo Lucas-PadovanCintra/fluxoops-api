@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from uuid import UUID
 from typing import Optional
 from app.database import get_db
 from app.models.usuario import Usuario
 from app.models.demanda import Demanda, StatusEnum, PrioridadeEnum, CategoriaEnum
 from app.models.historico import HistoricoStatus
+from app.models.comentario import Comentario
 from app.schemas.demanda import (
     DemandaCreate,
     DemandaUpdate,
@@ -28,18 +30,49 @@ def listar_demandas(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Demanda)
+    query = (
+        db.query(
+            Demanda,
+            func.count(Comentario.id).label("total_comentarios"),
+        )
+        .outerjoin(
+            Comentario,
+            Comentario.demanda_id == Demanda.id,
+        )
+        .group_by(Demanda.id)
+    )
+
     if status:
         query = query.filter(Demanda.status == status)
+
     if prioridade:
         query = query.filter(Demanda.prioridade == prioridade)
+
     if categoria:
         query = query.filter(Demanda.categoria == categoria)
+
     if responsavel_id:
         query = query.filter(Demanda.responsavel_id == responsavel_id)
+
     if busca:
-        query = query.filter(Demanda.titulo.ilike(f"%{busca}%") | Demanda.descricao.ilike(f"%{busca}%"))
-    return query.order_by(Demanda.criado_em.desc()).all()
+        query = query.filter(
+            Demanda.titulo.ilike(f"%{busca}%")
+            | Demanda.descricao.ilike(f"%{busca}%")
+        )
+
+    resultados = query.order_by(
+        Demanda.criado_em.desc()
+    ).all()
+
+    return [
+        DemandaResponse(
+            **{
+                **DemandaResponse.model_validate(demanda).model_dump(),
+                "total_comentarios": total,
+            }
+        )
+        for demanda, total in resultados
+    ]
 
 @router.get("/{demanda_id}", response_model=DemandaResponse)
 def obter_demanda(demanda_id: UUID, db: Session = Depends(get_db), usuario: Usuario = Depends(get_usuario_atual)):
