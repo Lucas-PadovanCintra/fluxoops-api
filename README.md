@@ -1,186 +1,272 @@
-# FluxoOps - Backend API
 
-API backend para um sistema de gestão de demandas internas (FluxoOps), desenvolvida com FastAPI.
+# FluxoOps — Backend API
 
-Este projeto demonstra a construção de uma aplicação backend completa com:
-- arquitetura em camadas (routers, services, models, schemas)
-- autenticação com JWT
-- integração com banco de dados PostgreSQL
-- testes automatizados com Pytest
-- documentação interativa com Swagger
+API REST desenvolvida com **Python, FastAPI e PostgreSQL** para o FluxoOps, uma aplicação Full Stack de gestão colaborativa de demandas.
 
-Projeto desenvolvido como parte de portfólio para vagas de Desenvolvedor Full Stack / Backend.
+O sistema permite cadastrar usuários, autenticar com JWT, criar e acompanhar demandas, atribuir responsáveis, registrar comentários, consultar históricos de status e visualizar indicadores em um dashboard.
 
-## 🚀 Stack Tecnológica
+Este repositório contém o **backend** da aplicação.
 
-| Tecnologia | Uso |
+**Frontend:** [FluxoOps — React](https://github.com/Lucas-PadovanCintra/fluxoops-frontend)
+
+> Projeto de portfólio desenvolvido para demonstrar habilidades em desenvolvimento Full Stack, APIs REST, autenticação, modelagem de dados e integração entre frontend e backend.
+
+## Tecnologias
+
+| Tecnologia | Utilização |
 |---|---|
-| **Python 3.11** | Linguagem principal |
-| **FastAPI** | Framework web / API REST |
-| **SQLAlchemy** | ORM para banco de dados |
-| **PostgreSQL** | Banco de dados relacional |
-| **JWT (python-jose)** | Autenticação |
-| **Passlib + bcrypt** | Hash de senhas |
-| **Pydantic** | Validação de dados |
-| **Pytest** | Testes automatizados |
-| **Docker** | Containerização |
+| Python | Linguagem principal |
+| FastAPI | API REST |
+| SQLAlchemy | ORM e persistência |
+| PostgreSQL | Banco de dados relacional |
+| Pydantic | Validação e serialização |
+| JWT (python-jose) | Autenticação |
+| Passlib / bcrypt | Hash de senhas |
+| Pytest | Testes automatizados |
+| Docker / Docker Compose | Arquivos de configuração para containerização |
 
-## 📁 Estrutura de Pastas
+## Funcionalidades
 
-```
+- Cadastro e autenticação de usuários com JWT.
+- Consulta do perfil autenticado e listagem de usuários.
+- Criação, listagem, edição e exclusão de demandas.
+- Classificação por categoria, prioridade e status.
+- Atribuição de responsáveis.
+- Filtros na listagem de demandas.
+- Comentários associados às demandas.
+- Registro e consulta do histórico de alterações de status.
+- Indicadores consolidados para o dashboard.
+- Endpoint de sugestão de classificação de demandas.
+- Documentação interativa da API com Swagger UI e ReDoc.
+- Script idempotente para popular o banco com dados demonstrativos.
+
+## Arquitetura
+
+O projeto organiza as responsabilidades em módulos:
+
+```text
 fluxoops-backend/
-├── main.py                 # Entry point da aplicação
-├── requirements.txt        # Dependências Python
-├── seed.py                 # Script para dados iniciais
-├── Dockerfile              # Container da API
-├── docker-compose.yml      # Orquestração (API + DB)
-├── .env.example            # Variáveis de ambiente
 ├── app/
-│   ├── config.py           # Configurações
-│   ├── database.py         # Conexão com banco
-│   ├── models/
-│   │   ├── usuario.py      # Modelo de usuário
-│   │   ├── demanda.py      # Modelo de demanda
-│   │   ├── comentario.py   # Modelo de comentário
-│   │   └── historico.py    # Modelo de histórico de status
-│   ├── schemas/
-│   │   ├── usuario.py      # Schemas de usuário (Pydantic)
-│   │   ├── demanda.py      # Schemas de demanda
-│   │   └── comentario.py   # Schemas de comentário
-│   ├── services/
-│   │   ├── auth_service.py     # Lógica de autenticação
-│   │   └── sugestao_service.py # Sugestão inteligente
-│   └── routers/
-│       ├── auth.py         # Endpoints de autenticação
-│       ├── demandas.py     # Endpoints de demandas
-│       ├── comentarios.py  # Endpoints de comentários
-│       └── dashboard.py    # Endpoints do dashboard
-└── tests/
-    ├── conftest.py         # Configuração de testes
-    ├── test_auth.py        # Testes de autenticação
-    ├── test_demandas.py    # Testes de demandas
-    └── test_sugestao.py    # Testes de sugestão
+│   ├── models/       # Modelos SQLAlchemy
+│   ├── schemas/      # Schemas Pydantic
+│   ├── routers/      # Endpoints da API
+│   ├── services/     # Regras e serviços
+│   ├── config.py     # Configurações
+│   └── database.py   # Conexão com PostgreSQL
+├── tests/            # Testes automatizados
+├── main.py           # Inicialização da aplicação
+├── seed.py           # Dados demonstrativos
+├── requirements.txt  # Dependências
+├── .env.example      # Exemplo de configuração
+├── Dockerfile
+└── docker-compose.yml
 ```
 
-## ⚡ Como Rodar Localmente
+## Executando localmente
 
-### Com Docker (recomendado)
+### Pré-requisitos
+
+- Python 3.11 ou versão compatível
+- PostgreSQL
+- Git
+
+### 1. Clonar o repositório
 
 ```bash
-docker-compose up --build
+git clone https://github.com/Lucas-PadovanCintra/fluxoops-api.git
+cd fluxoops-api
 ```
 
-A API estará disponível em `http://localhost:8000`
+### 2. Criar e ativar o ambiente virtual
 
-### Sem Docker
+Linux/macOS:
 
-1. Crie um ambiente virtual:
 ```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
+.\venv\Scripts\Activate.ps1
 ```
 
-2. Instale as dependências:
+### 3. Instalar as dependências
+
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Configure o banco PostgreSQL e crie o arquivo `.env`:
+### 4. Configurar o PostgreSQL
+
+Crie um banco de dados chamado `fluxoops` ou utilize outro nome, ajustando a variável `DATABASE_URL`.
+
+### 5. Configurar as variáveis de ambiente
+
 ```bash
 cp .env.example .env
-# Edite o .env com suas configurações
 ```
 
-4. Rode a aplicação:
+Edite o arquivo `.env`:
+
+```dotenv
+DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/fluxoops
+SECRET_KEY=SUBSTITUA_POR_UMA_CHAVE_ALEATORIA_SEGURA
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+```
+
+Para gerar uma chave secreta, você pode executar:
+
 ```bash
-uvicorn main:app --reload
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-5. Popule o banco com dados iniciais:
+A variável `SECRET_KEY` é obrigatória. O arquivo `.env` não deve ser enviado ao GitHub.
+
+### 6. Inicializar os dados demonstrativos
+
 ```bash
 python seed.py
 ```
 
-## 🔑 Variáveis de Ambiente
+O seed cria três usuários e seis demandas demonstrativas, quando ausentes.
 
-| Variável | Descrição | Padrão |
+O script é **idempotente**: identifica usuários pelo e-mail e demandas por UUIDs fixos. Assim, pode ser executado novamente sem duplicar esses registros ou sobrescrever alterações feitas nos dados existentes.
+
+### 7. Iniciar a API
+
+```bash
+uvicorn main:app --reload
+```
+
+A API ficará disponível em:
+
+- http://localhost:8000
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Usuários demonstrativos
+
+| E-mail | Senha | Perfil |
 |---|---|---|
-| `DATABASE_URL` | URL de conexão PostgreSQL | `postgresql://postgres:postgres@localhost:5432/fluxoops` |
-| `SECRET_KEY` | Chave secreta para JWT | `dev-secret-key` |
-| `ALGORITHM` | Algoritmo JWT | `HS256` |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | Expiração do token | `60` |
+| admin@fluxoops.com | admin123 | Administrador |
+| maria@fluxoops.com | senha123 | Usuário |
+| joao@fluxoops.com | senha123 | Usuário |
 
-## 📡 Endpoints Principais
+Essas credenciais destinam-se exclusivamente ao ambiente local de demonstração.
+
+Também é possível cadastrar novos usuários pelo endpoint de cadastro.
+
+**Atenção:** não utilize essas senhas demonstrativas em uma implantação pública.
+
+## Endpoints principais
 
 ### Autenticação
-| Método | Rota | Descrição |
+
+| Método | Endpoint | Descrição |
 |---|---|---|
-| POST | `/api/auth/cadastro` | Criar conta |
-| POST | `/api/auth/login` | Fazer login |
-| GET | `/api/auth/me` | Perfil do usuário logado |
+| POST | `/api/auth/cadastro` | Cadastrar usuário |
+| POST | `/api/auth/login` | Autenticar usuário |
+| GET | `/api/auth/me` | Consultar perfil autenticado |
 | GET | `/api/auth/usuarios` | Listar usuários |
 
 ### Demandas
-| Método | Rota | Descrição |
+
+| Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/api/demandas/` | Listar demandas (com filtros) |
-| GET | `/api/demandas/{id}` | Detalhes de uma demanda |
+| GET | `/api/demandas/` | Listar demandas |
+| GET | `/api/demandas/{demanda_id}` | Consultar demanda |
 | POST | `/api/demandas/` | Criar demanda |
-| PUT | `/api/demandas/{id}` | Atualizar demanda |
-| DELETE | `/api/demandas/{id}` | Excluir demanda |
-| POST | `/api/demandas/sugestao?texto=...` | Sugestão inteligente |
+| PUT | `/api/demandas/{demanda_id}` | Atualizar demanda |
+| DELETE | `/api/demandas/{demanda_id}` | Excluir demanda |
+| GET | `/api/demandas/{demanda_id}/historico` | Consultar histórico |
+| POST | `/api/demandas/sugestao` | Sugerir classificação |
 
 ### Comentários
-| Método | Rota | Descrição |
+
+| Método | Endpoint | Descrição |
 |---|---|---|
 | GET | `/api/comentarios/{demanda_id}` | Listar comentários |
 | POST | `/api/comentarios/` | Adicionar comentário |
 
 ### Dashboard
-| Método | Rota | Descrição |
+
+| Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/api/dashboard/resumo` | Indicadores gerais |
+| GET | `/api/dashboard/resumo` | Consultar indicadores gerais |
 
-## 📖 Documentação Interativa
+Consulte o Swagger UI para verificar parâmetros, schemas e exemplos de requisições.
 
-Após rodar a API, acesse:
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
 
-## 🧪 Testes
+## Testes automatizados
+
+O backend possui testes automatizados com **Pytest**, cobrindo autenticação, gerenciamento de demandas e sugestão de classificação.
+
+A suíte utiliza um banco PostgreSQL separado do banco principal, evitando alterações nos dados da aplicação durante os testes.
+
+### Preparação do ambiente de testes
+
+Com o PostgreSQL em execução e as variáveis de ambiente configuradas, crie um banco chamado `fluxoops_test`.
+
+É necessário que o usuário configurado em `DATABASE_URL` tenha permissão para criar e excluir tabelas nesse banco.
+
+**Importante:** a configuração atual dos testes espera que o banco principal se chame `fluxoops` e que o banco de testes se chame `fluxoops_test`.
+
+O banco `fluxoops_test` é exclusivo para testes: suas tabelas são criadas e removidas automaticamente durante a execução. Não armazene dados importantes nele.
+
+### Executando os testes
+
+Com o ambiente virtual ativado:
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
-## 👤 Usuários de Teste (Seed)
+Ou, para uma saída resumida:
 
-| Email | Senha | Perfil |
-|---|---|---|
-| admin@fluxoops.com | admin123 | Admin |
-| maria@fluxoops.com | senha123 | Usuário |
-| joao@fluxoops.com | senha123 | Usuário |
+```bash
+python -m pytest -q --disable-warnings
+```
 
-## 🚀 Sugestões de Deploy
+### Resultado da validação
 
-- **Backend**: Railway, Render, Fly.io, ou AWS EC2
-- **Banco de dados**: Railway PostgreSQL, Supabase, ou Neon
-- **Frontend**: Vercel, Netlify, ou Cloudflare Pages
+Na última execução local, a suíte apresentou:
 
-## 💡 Melhorias Futuras
+- 9 testes aprovados.
+- 0 testes com falha.
+- Banco de testes PostgreSQL isolado.
 
-- [ ] Integração com OpenAI para sugestões inteligentes
-- [ ] Notificações por email
-- [ ] Upload de arquivos nas demandas
-- [ ] Relatórios em PDF
-- [ ] WebSockets para atualizações em tempo real
-- [ ] Rate limiting
-- [ ] Cache com Redis
-- [ ] Logs estruturados
-- [ ] Alembic migrations
-- [ ] RBAC mais granular
+Os testes cobrem cadastro, login, proteção de endpoints, criação e listagem de demandas e sugestão de classificação.
+
+Algumas dependências ainda emitem avisos de depreciação, que não impediram a execução dos testes.
+
+## Docker
+
+O repositório também inclui `Dockerfile` e `docker-compose.yml` para execução em containers.
+
+Esses arquivos estão disponíveis como configuração inicial, mas o fluxo com Docker Compose ainda não foi validado nesta versão. O procedimento local descrito acima é o caminho utilizado durante o desenvolvimento.
+
+## Frontend
+
+A interface do FluxoOps foi desenvolvida com **React, TypeScript e Vite**.
+
+O frontend consome esta API para autenticação, gerenciamento de demandas, comentários, histórico e indicadores do dashboard.
+
+Repositório: [fluxoops-frontend](https://github.com/Lucas-PadovanCintra/fluxoops-frontend)
+
+## Possíveis melhorias futuras
+
+- Recuperação de senha e confirmação de e-mail.
+- Controle de acesso mais granular por perfil.
+- Rate limiting e proteções adicionais para implantação pública.
+- Migrações de banco com Alembic.
+- Pipeline de integração contínua.
+- Notificações e atualizações em tempo real.
+- Deploy público da aplicação.
 
 ---
 
-**Desenvolvido como projeto de portfólio Full Stack** | Python · FastAPI · PostgreSQL · React
+**FluxoOps** — Projeto de portfólio Full Stack com Python, FastAPI, PostgreSQL, React e TypeScript.

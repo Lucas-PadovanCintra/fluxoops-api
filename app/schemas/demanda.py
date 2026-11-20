@@ -38,3 +38,13 @@ class SugestaoResponse(BaseModel):
     categoria_sugerida: CategoriaEnum
     prioridade_sugerida: PrioridadeEnum
     confianca: str
+
+class HistoricoStatusResponse(BaseModel):
+    id: UUID
+    status_anterior: Optional[StatusEnum]
+    status_novo: StatusEnum
+    alterado_por_id: UUID
+    alterado_em: datetime
+
+    class Config:
+        from_attributes = True

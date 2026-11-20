@@ -18,7 +18,7 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/fluxoops
-      SECRET_KEY: minha-chave-secreta-producao
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY no arquivo .env}
     depends_on:
       - db
 

@@ -6,7 +6,13 @@ from app.database import get_db
 from app.models.usuario import Usuario
 from app.models.demanda import Demanda, StatusEnum, PrioridadeEnum, CategoriaEnum
 from app.models.historico import HistoricoStatus
-from app.schemas.demanda import DemandaCreate, DemandaUpdate, DemandaResponse, SugestaoResponse
+from app.schemas.demanda import (
+    DemandaCreate,
+    DemandaUpdate,
+    DemandaResponse,
+    SugestaoResponse,
+    HistoricoStatusResponse,
+)
 from app.services.auth_service import get_usuario_atual
 from app.services.sugestao_service import sugerir_categoria_prioridade
 
@@ -93,3 +99,21 @@ def excluir_demanda(demanda_id: UUID, db: Session = Depends(get_db), usuario: Us
 @router.post("/sugestao", response_model=SugestaoResponse)
 def sugerir(texto: str = Query(..., min_length=3), usuario: Usuario = Depends(get_usuario_atual)):
     return sugerir_categoria_prioridade(texto)
+
+@router.get("/{demanda_id}/historico", response_model=list[HistoricoStatusResponse])
+def listar_historico(
+    demanda_id: UUID,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_atual),
+):
+    demanda = db.query(Demanda).filter(Demanda.id == demanda_id).first()
+
+    if not demanda:
+        raise HTTPException(status_code=404, detail="Demanda não encontrada")
+
+    return (
+        db.query(HistoricoStatus)
+        .filter(HistoricoStatus.demanda_id == demanda_id)
+        .order_by(HistoricoStatus.alterado_em.asc())
+        .all()
+    )

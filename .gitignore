@@ -10,3 +10,10 @@ venv/
 
 .vscode/
 *.log
+
+# Ambientes virtuais antigos
+venv_antigo/
+
+# Configuracoes locais de ambiente
+.env.*
+!.env.example
